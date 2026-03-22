@@ -1,0 +1,82 @@
+# OS/editor noise
+.DS_Store
+Thumbs.db
+*~
+
+# Windows metadata streams copied into Linux
+*:Zone.Identifier
+
+# Python caches and local environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# ROS/Catkin build outputs
+build/
+devel/
+install/
+log/
+logs/
+
+# CMake/Ninja local build directories
+cmake-build-*/
+CMakeFiles/
+CMakeCache.txt
+compile_commands.json
+
+# Dataset and runtime artifacts
+*.bag
+*.db3
+*.pcd
+*.ply
+*.npy
+*.npz
+
+# ML model/checkpoint artifacts
+*.pth
+*.pt
+*.ckpt
+*.onnx
+
+# Training outputs
+train/work_dirs/
+train/ann_info.txt
+train/file_info.txt
+
+# Dependency ignores (merged from dependency/mmdet/.gitignore)
+dependency/mmdet/build/
+dependency/mmdet/dist/
+dependency/mmdet/.eggs/
+dependency/mmdet/mmdet.egg-info/
+dependency/mmdet/*.egg-info/
+dependency/mmdet/**/__pycache__/
+
+# IDE settings
+.vscode/
+.idea/
+
+# Project folders to skip
+docs/
+scripts/
+
+# Documents
+*.md
+*.pdf
+
+# Images
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+*.tif
+*.tiff
+*.webp
+*.svg

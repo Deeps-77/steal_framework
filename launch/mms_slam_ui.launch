@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<launch>
+    <!--
+      UI wrapper launch:
+      1) Starts selected MMS-SLAM pipeline launch (which already starts RViz).
+      2) Starts rqt GUI for runtime topic/state monitoring.
+    -->
+
+    <arg name="pipeline_launch" default="$(find mms_slam)/launch/mms_slam_mapping.launch" />
+    <arg name="start_rqt" default="true" />
+    <arg name="rqt_clear_config" default="false" />
+    <arg name="start_rqt_panels" default="true" />
+    <arg name="segmentation_viz_topic" default="/pointbert_node/visualization" />
+    <arg name="rqt_launch_prefix" default="/usr/bin/env -u CONDA_PREFIX -u CONDA_DEFAULT_ENV -u PYTHONHOME -u PYTHONPATH /usr/bin/python3" />
+
+    <include file="$(arg pipeline_launch)" />
+
+    <node if="$(arg start_rqt)"
+          name="mms_slam_rqt"
+          pkg="rqt_gui"
+          type="rqt_gui"
+          output="screen"
+          launch-prefix="$(arg rqt_launch_prefix)"
+          args="$(eval '--clear-config' if arg('rqt_clear_config') == 'true' else '')" />
+
+        <!-- Operator-focused standalone rqt panels -->
+        <node if="$(arg start_rqt_panels)"
+          name="mms_slam_rqt_graph"
+          pkg="rqt_graph"
+          type="rqt_graph"
+              launch-prefix="$(arg rqt_launch_prefix)"
+          output="screen" />
+
+        <node if="$(arg start_rqt_panels)"
+          name="mms_slam_rqt_topic"
+          pkg="rqt_topic"
+          type="rqt_topic"
+              launch-prefix="$(arg rqt_launch_prefix)"
+          output="screen" />
+
+        <node if="$(arg start_rqt_panels)"
+          name="mms_slam_rqt_console"
+          pkg="rqt_console"
+          type="rqt_console"
+              launch-prefix="$(arg rqt_launch_prefix)"
+          output="screen" />
+
+        <node if="$(arg start_rqt_panels)"
+          name="mms_slam_rqt_tf_tree"
+          pkg="rqt_tf_tree"
+          type="rqt_tf_tree"
+              launch-prefix="$(arg rqt_launch_prefix)"
+          output="screen" />
+
+        <node if="$(arg start_rqt_panels)"
+          name="mms_slam_rqt_image_view"
+          pkg="rqt_image_view"
+          type="rqt_image_view"
+              launch-prefix="$(arg rqt_launch_prefix)"
+          output="screen"
+          args="$(arg segmentation_viz_topic)" />
+</launch>

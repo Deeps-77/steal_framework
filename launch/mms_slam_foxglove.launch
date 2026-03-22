@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<launch>
+    <!--
+      Foxglove-only UI launch:
+      1) Starts selected MMS-SLAM pipeline with RViz disabled
+      2) Starts both bridge protocols on separate ports
+    -->
+
+    <arg name="pipeline_launch" default="$(find mms_slam)/launch/mms_slam_mapping.launch" />
+
+    <arg name="solo_prefix" default="$(env HOME)/miniconda3/envs/solo" />
+    <arg name="foxglove_port" default="8765" />
+    <arg name="rosbridge_port" default="9090" />
+    <arg name="bridge_address" default="0.0.0.0" />
+    <arg name="map_downsample_stride" default="8" />
+    <arg name="image_hz" default="4.0" />
+    <arg name="depth_hz" default="2.0" />
+    <arg name="static_cloud_hz" default="2.0" />
+
+    <group>
+        <env name="PATH" value="$(arg solo_prefix)/bin:$(optenv PATH)" />
+        <env name="LD_LIBRARY_PATH" value="$(arg solo_prefix)/lib:$(optenv LD_LIBRARY_PATH)" />
+        <env name="PYTHONNOUSERSITE" value="1" />
+
+        <include file="$(arg pipeline_launch)">
+            <arg name="start_rviz" value="false" />
+        </include>
+
+        <node name="map_downsampler_node"
+            pkg="mms_slam"
+            type="map_downsampler_node.py"
+            output="screen">
+          <param name="input_topic" value="/map" />
+          <param name="output_topic" value="/map_foxglove" />
+          <param name="stride" value="$(arg map_downsample_stride)" />
+        </node>
+
+        <node name="foxglove_visualization_throttle"
+            pkg="topic_tools"
+            type="throttle"
+            args="messages /pointbert_node/visualization $(arg image_hz) /pointbert_node/visualization_foxglove"
+            output="screen" />
+
+        <node name="foxglove_depth_points_throttle"
+            pkg="topic_tools"
+            type="throttle"
+            args="messages /camera/depth/color/points $(arg depth_hz) /camera/depth/color/points_foxglove"
+            output="screen" />
+
+        <node name="foxglove_static_cloud_throttle"
+            pkg="topic_tools"
+            type="throttle"
+            args="messages /filtered_points_static $(arg static_cloud_hz) /filtered_points_static_foxglove"
+            output="screen" />
+
+        <node name="foxglove_bridge"
+            pkg="foxglove_bridge"
+            type="foxglove_bridge"
+            output="screen">
+          <param name="port" value="$(arg foxglove_port)" />
+          <param name="address" value="$(arg bridge_address)" />
+            <rosparam param="topic_whitelist" subst_value="True">
+              [
+                '^/clock$',
+                '^/tf$',
+                '^/tf_static$',
+                '^/odom$',
+                '^/mms_slam/trajectory$',
+                '^/loop_closure_markers$',
+                '^/map_foxglove$',
+                '^/filtered_points_static_foxglove$',
+                '^/filtered_points_dynamic$',
+                '^/camera/color/image_raw$',
+                '^/camera/depth/color/points_foxglove$',
+                '^/pointbert_node/visualization_foxglove$',
+                '^/pointbert_node/mask$',
+                '^/pointbert_node/semantic_label$',
+                '^/rosout$',
+                '^/rosout_agg$'
+              ]
+            </rosparam>
+        </node>
+
+        <node name="rosbridge_websocket"
+            pkg="rosbridge_server"
+            type="rosbridge_websocket"
+            output="screen">
+          <param name="port" value="$(arg rosbridge_port)" />
+          <param name="address" value="$(arg bridge_address)" />
+        </node>
+
+        <node name="rosapi"
+          pkg="rosapi"
+          type="rosapi_node"
+          output="screen" />
+    </group>
+</launch>
